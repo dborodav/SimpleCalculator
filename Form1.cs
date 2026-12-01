@@ -10,6 +10,8 @@ namespace SimpleCalculator
         private readonly TextBox txtSecond = new TextBox();
         private readonly Button btnAdd = new Button();
         private readonly Button btnSubtract = new Button();
+        private readonly Button btnMultiply = new Button();
+        private readonly Button btnDivide = new Button();
         private readonly Label lblResult = new Label();
 
         public Form1()
@@ -26,7 +28,7 @@ namespace SimpleCalculator
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             Text = "SimpleCalculator";
-            ClientSize = new Size(320, 200);
+            ClientSize = new Size(320, 240);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -46,12 +48,20 @@ namespace SimpleCalculator
             btnSubtract.Click += BtnSubtract_Click;
 
             lblResult.Text = "Result:";
-            lblResult.SetBounds(20, 160, 280, 25);
+            btnMultiply.Text = "Multiply (×)";
+            btnMultiply.SetBounds(20, 150, 135, 35);
+            btnMultiply.Click += BtnMultiply_Click;
+
+            btnDivide.Text = "Divide (÷)";
+            btnDivide.SetBounds(165, 150, 135, 35);
+            btnDivide.Click += BtnDivide_Click;
+
+            lblResult.SetBounds(20, 205, 280, 25);
 
             // The order here also sets the Tab key order.
             Controls.AddRange(new Control[]
             {
-                lblFirst, txtFirst, lblSecond, txtSecond, btnAdd, btnSubtract, lblResult
+                lblFirst, txtFirst, lblSecond, txtSecond, btnAdd, btnSubtract, btnMultiply, btnDivide, lblResult
             });
 
             ResumeLayout(false);
@@ -60,15 +70,25 @@ namespace SimpleCalculator
 
         private void BtnAdd_Click(object? sender, EventArgs e)
         {
-            Calculate(isAddition: true);
+            Calculate('+');
         }
 
         private void BtnSubtract_Click(object? sender, EventArgs e)
         {
-            Calculate(isAddition: false);
+            Calculate('-');
         }
 
-        private void Calculate(bool isAddition)
+        private void BtnMultiply_Click(object? sender, EventArgs e)
+        {
+            Calculate('*');
+        }
+
+        private void BtnDivide_Click(object? sender, EventArgs e)
+        {
+            Calculate('/');
+        }
+
+        private void Calculate(char operation)
         {
             // Clear the old result so it is not shown next to invalid input.
             lblResult.Text = "Result:";
@@ -79,9 +99,25 @@ namespace SimpleCalculator
                 return;
             }
 
+            if (operation == '/' && second == 0)
+            {
+                MessageBox.Show("Cannot divide by zero.", "Calculation Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSecond.Focus();
+                txtSecond.SelectAll();
+                return;
+            }
+
             try
             {
-                decimal result = isAddition ? first + second : first - second;
+                decimal result = operation switch
+                {
+                    '+' => first + second,
+                    '-' => first - second,
+                    '*' => first * second,
+                    '/' => first / second,
+                    _ => throw new ArgumentException("Unknown operation.")
+                };
                 lblResult.Text = $"Result: {result}";
             }
             catch (OverflowException)
